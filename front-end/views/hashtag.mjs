@@ -14,11 +14,10 @@ import {createHeading} from "../components/heading.mjs";
 
 // Hashtag view: show all tweets containing this tag
 
-function hashtagView(hashtag) {
+async function hashtagView(hashtag) {
   destroy();
 
-  apiService.getBloomsByHashtag(hashtag);
-
+  // Render login/logout (these don't need data)
   renderOne(
     state.isLoggedIn,
     getLogoutContainer(),
@@ -38,6 +37,19 @@ function hashtagView(hashtag) {
     .querySelector("[data-action='login']")
     ?.addEventListener("click", handleLogin);
 
+  // Show loading state immediately
+  renderOne(
+    `#${hashtag}`,
+    getHeadingContainer(),
+    "heading-template",
+    createHeading
+  );
+  getTimelineContainer().innerHTML = '<p>Loading hashtag blooms...</p>';
+
+  // Wait for data to load
+  await apiService.getBloomsByHashtag(hashtag);
+
+  // Render with the loaded data
   renderOne(
     state.currentHashtag,
     getHeadingContainer(),
