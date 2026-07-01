@@ -69,3 +69,24 @@ export {
   state,
   apiService,
 };
+
+// Rebloom handler
+document.addEventListener('click', async (event) => {
+  const rebloomBtn = event.target.closest('[data-action="rebloom"]');
+  if (!rebloomBtn) return;
+  
+  event.preventDefault();
+  const bloomId = rebloomBtn.dataset.bloomId;
+  
+  try {
+    const result = await apiService.rebloom(bloomId);
+    if (result.success) {
+      // Refresh the page to show updated rebloom count
+      window.location.reload();
+    } else {
+      alert(result.message || 'Failed to rebloom');
+    }
+  } catch (error) {
+    alert('Failed to rebloom');
+  }
+});
