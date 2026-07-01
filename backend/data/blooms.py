@@ -143,53 +143,35 @@ def make_limit_clause(limit: Optional[int], kwargs: Dict[Any, Any]) -> str:
 
 def add_rebloom(user, bloom_id):
     """Add a rebloom for a user"""
-    conn = get_db_connection()
-    try:
-        cur = conn.cursor()
+    with db_cursor() as cur:
         cur.execute(
             "INSERT INTO reblooms (bloom_id, user_id, rebloom_timestamp) VALUES (%s, %s, NOW())",
             (bloom_id, user.id)
         )
-        conn.commit()
-        cur.close()
-    finally:
-        conn.close()
 
 def has_rebloomed(user, bloom_id):
     """Check if a user has already rebloomed a bloom"""
-    conn = get_db_connection()
-    try:
-        cur = conn.cursor()
+    with db_cursor() as cur:
         cur.execute(
             "SELECT 1 FROM reblooms WHERE bloom_id = %s AND user_id = %s",
             (bloom_id, user.id)
         )
         exists = cur.fetchone() is not None
-        cur.close()
         return exists
-    finally:
-        conn.close()
 
 def get_rebloom_count(bloom_id):
     """Get the number of reblooms for a bloom"""
-    conn = get_db_connection()
-    try:
-        cur = conn.cursor()
+    with db_cursor() as cur:
         cur.execute(
             "SELECT COUNT(*) FROM reblooms WHERE bloom_id = %s",
             (bloom_id,)
         )
         count = cur.fetchone()[0]
-        cur.close()
         return count
-    finally:
-        conn.close()
 
 def get_rebloomers(bloom_id, limit=5):
     """Get users who rebloomed a bloom"""
-    conn = get_db_connection()
-    try:
-        cur = conn.cursor()
+    with db_cursor() as cur:
         cur.execute("""
             SELECT u.username, r.rebloom_timestamp 
             FROM reblooms r 
@@ -199,7 +181,4 @@ def get_rebloomers(bloom_id, limit=5):
             LIMIT %s
         """, (bloom_id, limit))
         rows = cur.fetchall()
-        cur.close()
         return [{"username": row[0], "timestamp": row[1]} for row in rows]
-    finally:
-        conn.close()
