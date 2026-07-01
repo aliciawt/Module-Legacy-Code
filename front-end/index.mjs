@@ -78,25 +78,23 @@ document.addEventListener('click', async (event) => {
   event.preventDefault();
   const bloomId = rebloomBtn.dataset.bloomId;
   
-  // Disable the button to prevent double-clicks
+  // Disable button to prevent double clicks
   rebloomBtn.disabled = true;
   rebloomBtn.textContent = '⏳ Reblooming...';
   
   try {
     const result = await apiService.rebloom(bloomId);
     if (result.success) {
-      // Force reload after a short delay to ensure the API call completed
-      setTimeout(() => {
-        window.location.reload();
-      }, 300);
+      // Force reload with cache-busting parameter
+      window.location.reload(true);
     } else {
       alert(result.message || 'Failed to rebloom');
       rebloomBtn.disabled = false;
-      rebloomBtn.textContent = `🔁 Rebloom (${rebloomBtn.dataset.count || 0})`;
+      rebloomBtn.textContent = '🔁 Rebloom (0)';
     }
   } catch (error) {
     alert('Failed to rebloom');
     rebloomBtn.disabled = false;
-    rebloomBtn.textContent = `🔁 Rebloom (${rebloomBtn.dataset.count || 0})`;
+    rebloomBtn.textContent = '🔁 Rebloom (0)';
   }
 });

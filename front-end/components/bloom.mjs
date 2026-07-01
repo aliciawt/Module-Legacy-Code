@@ -1,3 +1,5 @@
+import {state} from "../index.mjs";
+
 /**
  * Create a bloom component
  * @param {string} template - The ID of the template to clone
@@ -12,6 +14,10 @@
  */
 const createBloom = (template, bloom) => {
   if (!bloom) return;
+
+  console.log('createBloom received bloom:', bloom);
+  console.log('bloom.rebloom_count:', bloom.rebloom_count);
+
   const bloomFrag = document.getElementById(template).content.cloneNode(true);
   const bloomParser = new DOMParser();
 
@@ -31,11 +37,22 @@ const createBloom = (template, bloom) => {
       .body.childNodes
   );
 
+  // Check if current user has rebloomed this
+  const currentUser = state.currentUser;
+  const hasRebloomed = bloom.rebloomers && bloom.rebloomers.some(r => r.username === currentUser);
+  const count = bloom.rebloom_count || 0;
+
   // Add rebloom button
   const rebloomButton = document.createElement('button');
   rebloomButton.type = 'button';
   rebloomButton.className = 'rebloom-button';
-  rebloomButton.textContent = `🔁 Rebloom (${bloom.rebloom_count || 0})`;
+  if (hasRebloomed) {
+    rebloomButton.classList.add('rebloomed');
+    rebloomButton.textContent = `✅ Rebloomed (${count})`;
+    rebloomButton.disabled = true;
+  } else {
+    rebloomButton.textContent = `🔁 Rebloom (${count})`;
+  }
   rebloomButton.dataset.action = 'rebloom';
   rebloomButton.dataset.bloomId = bloom.id;
   bloomArticle.appendChild(rebloomButton);

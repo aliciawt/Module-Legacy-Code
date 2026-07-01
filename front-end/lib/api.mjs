@@ -155,6 +155,9 @@ async function getBlooms(username) {
   try {
     const blooms = await _apiRequest(endpoint);
 
+    console.log('Blooms received in getBlooms:', blooms);
+    console.log('First bloom rebloom_count:', blooms[0]?.rebloom_count);
+
     if (username) {
       _updateProfile(username, {blooms});
     } else {
