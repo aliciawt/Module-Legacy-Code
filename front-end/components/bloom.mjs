@@ -31,14 +31,32 @@ const createBloom = (template, bloom) => {
       .body.childNodes
   );
 
+  // Add rebloom button
+  const rebloomButton = document.createElement('button');
+  rebloomButton.type = 'button';
+  rebloomButton.className = 'rebloom-button';
+  rebloomButton.textContent = `🔁 Rebloom (${bloom.rebloom_count || 0})`;
+  rebloomButton.dataset.action = 'rebloom';
+  rebloomButton.dataset.bloomId = bloom.id;
+  bloomArticle.appendChild(rebloomButton);
+
+  // Show rebloomers if any
+  if (bloom.rebloomers && bloom.rebloomers.length > 0) {
+    const rebloomInfo = document.createElement('div');
+    rebloomInfo.className = 'rebloom-info';
+    const names = bloom.rebloomers.map(r => r.username).join(', ');
+    rebloomInfo.textContent = `🔄 Rebloomed by: ${names}`;
+    bloomArticle.appendChild(rebloomInfo);
+  }
+
   return bloomFrag;
 };
 
 function _formatHashtags(text) {
   if (!text) return text;
   return text.replace(
-    /\B#[^#]+/g,
-    (match) => `<a href="/hashtag/${match.slice(1)}">${match}</a>`
+    /#(\w+)/g,
+    (match, hashtag) => `<a href="/hashtag/${hashtag}">#${hashtag}</a>`
   );
 }
 
