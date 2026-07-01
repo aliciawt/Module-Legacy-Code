@@ -154,7 +154,9 @@ async function getBlooms(username) {
 
   try {
     const blooms = await _apiRequest(endpoint);
-
+    
+    console.log('📦 getBlooms response:', blooms); // Add this to see what's returned
+    
     if (username) {
       _updateProfile(username, {blooms});
     } else {
@@ -163,7 +165,6 @@ async function getBlooms(username) {
 
     return blooms;
   } catch (error) {
-    // Error already handled by _apiRequest
     if (username) {
       _updateProfile(username, {blooms: []});
     } else {
@@ -208,6 +209,17 @@ async function postBloom(content) {
     return data;
   } catch (error) {
     // Error already handled by _apiRequest
+    return {success: false};
+  }
+}
+
+async function rebloom(bloomId) {
+  try {
+    const data = await _apiRequest(`/rebloom/${bloomId}`, {
+      method: "POST",
+    });
+    return data;
+  } catch (error) {
     return {success: false};
   }
 }
@@ -292,6 +304,7 @@ const apiService = {
   getBlooms,
   postBloom,
   getBloomsByHashtag,
+  rebloom,
 
   // User methods
   getProfile,

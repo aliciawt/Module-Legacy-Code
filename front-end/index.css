@@ -267,3 +267,57 @@ dialog {
 [hidden] {
   display: none !important;
 }
+
+/* Rebloom styles */
+.rebloom-button {
+  background: none;
+  border: 1px solid #6c5ce7;
+  color: #6c5ce7;
+  padding: 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+
+.rebloom-button:hover {
+  background: #6c5ce7;
+  color: white;
+}
+
+.rebloom-button.rebloomed {
+  background: #27ae60;
+  border-color: #27ae60;
+  color: white;
+  cursor: default;
+  opacity: 0.7;
+}
+
+.rebloom-button.rebloomed:hover {
+  background: #27ae60;
+  color: white;
+}
+
+.rebloom-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.rebloom-info {
+  font-size: 12px;
+  color: #888;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.rebloom-attribution {
+    font-size: 13px;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 4px;
+}
+
+.rebloom-original-content {
+    font-size: 15px;
+}

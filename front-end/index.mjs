@@ -69,3 +69,35 @@ export {
   state,
   apiService,
 };
+
+// Rebloom handler
+document.addEventListener('click', async (event) => {
+  const rebloomBtn = event.target.closest('[data-action="rebloom"]');
+  if (!rebloomBtn) return;
+  
+  event.preventDefault();
+  const bloomId = rebloomBtn.dataset.bloomId;
+  
+  // Disable button to prevent double clicks
+  rebloomBtn.disabled = true;
+  rebloomBtn.textContent = '⏳ Reblooming...';
+  
+  try {
+    const result = await apiService.rebloom(bloomId);
+    if (result.success) {
+      // ✅ Refresh the timeline data
+      await apiService.getBlooms();
+      // ✅ Force a complete page reload to show updated data
+      window.location.reload(true);
+    } else {
+      alert(result.message || 'Failed to rebloom');
+      rebloomBtn.disabled = false;
+      rebloomBtn.textContent = '🔁 Rebloom (0)';
+    }
+  } catch (error) {
+    console.error('Rebloom error:', error);
+    alert('Failed to rebloom');
+    rebloomBtn.disabled = false;
+    rebloomBtn.textContent = '🔁 Rebloom (0)';
+  }
+});

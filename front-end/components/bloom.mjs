@@ -1,3 +1,5 @@
+import {state} from "../index.mjs";
+
 /**
  * Create a bloom component
  * @param {string} template - The ID of the template to clone
@@ -12,6 +14,10 @@
  */
 const createBloom = (template, bloom) => {
   if (!bloom) return;
+
+  console.log('createBloom received bloom:', bloom);
+  console.log('bloom.rebloom_count:', bloom.rebloom_count);
+
   const bloomFrag = document.getElementById(template).content.cloneNode(true);
   const bloomParser = new DOMParser();
 
@@ -26,10 +32,67 @@ const createBloom = (template, bloom) => {
   bloomUsername.textContent = bloom.sender;
   bloomTime.textContent = _formatTimestamp(bloom.sent_timestamp);
   bloomTimeLink.setAttribute("href", `/bloom/${bloom.id}`);
-  bloomContent.replaceChildren(
-    ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
-      .body.childNodes
-  );
+  
+  // Check if this is a rebloom (has original_bloom_id)
+  if (bloom.original_bloom_id) {
+    // Show rebloom attribution
+    const attributionElement = document.createElement('div');
+    attributionElement.className = 'rebloom-attribution';
+    attributionElement.textContent = `🔁 Rebloomed from @${bloom.original_sender || 'unknown'}`;
+    bloomContent.appendChild(attributionElement);
+    
+    // Show the original content
+    const contentElement = document.createElement('div');
+    contentElement.className = 'rebloom-original-content';
+    contentElement.replaceChildren(
+      ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
+        .body.childNodes
+    );
+    bloomContent.appendChild(contentElement);
+  } else {
+    // Normal bloom
+    bloomContent.replaceChildren(
+      ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
+        .body.childNodes
+    );
+  }
+
+  // Check if current user has rebloomed this
+  const currentUser = state.currentUser;
+  const count = bloom.rebloom_count || 0;
+  
+  // If this bloom is a rebloom created by the current user, mark as rebloomed
+  const isUserRebloom = bloom.original_bloom_id && bloom.sender === currentUser;
+  const hasRebloomed = isUserRebloom || (bloom.rebloomers && bloom.rebloomers.some(r => r.username === currentUser));
+
+  // Add rebloom button
+  const rebloomButton = document.createElement('button');
+  rebloomButton.type = 'button';
+  rebloomButton.className = 'rebloom-button';
+  if (hasRebloomed) {
+    rebloomButton.classList.add('rebloomed');
+    // For reblooms, show a different message
+    if (isUserRebloom) {
+      rebloomButton.textContent = `✅ You rebloomed this`;
+    } else {
+      rebloomButton.textContent = `✅ Rebloomed (${count})`;
+    }
+    rebloomButton.disabled = true;
+  } else {
+    rebloomButton.textContent = `🔁 Rebloom (${count})`;
+  }
+  rebloomButton.dataset.action = 'rebloom';
+  rebloomButton.dataset.bloomId = bloom.id;
+  bloomArticle.appendChild(rebloomButton);
+
+  // Show rebloomers if any
+  if (bloom.rebloomers && bloom.rebloomers.length > 0) {
+    const rebloomInfo = document.createElement('div');
+    rebloomInfo.className = 'rebloom-info';
+    const names = bloom.rebloomers.map(r => r.username).join(', ');
+    rebloomInfo.textContent = `🔄 Rebloomed by: ${names}`;
+    bloomArticle.appendChild(rebloomInfo);
+  }
 
   return bloomFrag;
 };
@@ -37,8 +100,8 @@ const createBloom = (template, bloom) => {
 function _formatHashtags(text) {
   if (!text) return text;
   return text.replace(
-    /\B#[^#]+/g,
-    (match) => `<a href="/hashtag/${match.slice(1)}">${match}</a>`
+    /#(\w+)/g,
+    (match, hashtag) => `<a href="/hashtag/${hashtag}">#${hashtag}</a>`
   );
 }
 

@@ -22,6 +22,8 @@ function homeView() {
   destroy();
 
   if (state.isLoggedIn) {
+    console.log('timelineBlooms in homeView:', state.timelineBlooms);
+    console.log('First bloom rebloom_count:', state.timelineBlooms[0]?.rebloom_count);
     renderOne(
       {
         profileData: state.profiles.find((p) => p.username === state.currentUser),
