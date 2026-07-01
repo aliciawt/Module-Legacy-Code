@@ -231,6 +231,29 @@ def suggested_follows(limit_str):
 def hashtag(hashtag):
     return jsonify(blooms.get_blooms_with_hashtag(hashtag))
 
+@jwt_required()
+def rebloom(bloom_id_str):
+    try:
+        bloom_id = int(bloom_id_str)
+    except ValueError:
+        return make_response(jsonify({"success": False, "message": "Invalid bloom ID"}), 400)
+    
+    user = get_current_user()
+    
+    # Check if bloom exists
+    bloom = blooms.get_bloom(bloom_id)
+    if bloom is None:
+        return make_response(jsonify({"success": False, "message": "Bloom not found"}), 404)
+    
+    # Check if user already rebloomed this
+    if blooms.has_rebloomed(user, bloom_id):
+        return make_response(jsonify({"success": False, "message": "Already rebloomed"}), 400)
+    
+    # Add rebloom
+    blooms.add_rebloom(user, bloom_id)
+    
+    return jsonify({"success": True})
+
 
 def verify_request_fields(names_to_types: Dict[str, type]) -> Union[Response, None]:
     for name, expected_type in names_to_types.items():
