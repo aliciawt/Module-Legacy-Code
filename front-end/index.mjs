@@ -85,7 +85,9 @@ document.addEventListener('click', async (event) => {
   try {
     const result = await apiService.rebloom(bloomId);
     if (result.success) {
-      // Force reload with cache-busting parameter
+      // ✅ Refresh the timeline data
+      await apiService.getBlooms();
+      // ✅ Force a complete page reload to show updated data
       window.location.reload(true);
     } else {
       alert(result.message || 'Failed to rebloom');
@@ -93,6 +95,7 @@ document.addEventListener('click', async (event) => {
       rebloomBtn.textContent = '🔁 Rebloom (0)';
     }
   } catch (error) {
+    console.error('Rebloom error:', error);
     alert('Failed to rebloom');
     rebloomBtn.disabled = false;
     rebloomBtn.textContent = '🔁 Rebloom (0)';

@@ -32,15 +32,38 @@ const createBloom = (template, bloom) => {
   bloomUsername.textContent = bloom.sender;
   bloomTime.textContent = _formatTimestamp(bloom.sent_timestamp);
   bloomTimeLink.setAttribute("href", `/bloom/${bloom.id}`);
-  bloomContent.replaceChildren(
-    ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
-      .body.childNodes
-  );
+  
+  // Check if this is a rebloom (has original_bloom_id)
+  if (bloom.original_bloom_id) {
+    // Show rebloom attribution
+    const attributionElement = document.createElement('div');
+    attributionElement.className = 'rebloom-attribution';
+    attributionElement.textContent = `🔁 Rebloomed from @${bloom.original_sender || 'unknown'}`;
+    bloomContent.appendChild(attributionElement);
+    
+    // Show the original content
+    const contentElement = document.createElement('div');
+    contentElement.className = 'rebloom-original-content';
+    contentElement.replaceChildren(
+      ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
+        .body.childNodes
+    );
+    bloomContent.appendChild(contentElement);
+  } else {
+    // Normal bloom
+    bloomContent.replaceChildren(
+      ...bloomParser.parseFromString(_formatHashtags(bloom.content), "text/html")
+        .body.childNodes
+    );
+  }
 
   // Check if current user has rebloomed this
   const currentUser = state.currentUser;
-  const hasRebloomed = bloom.rebloomers && bloom.rebloomers.some(r => r.username === currentUser);
   const count = bloom.rebloom_count || 0;
+  
+  // If this bloom is a rebloom created by the current user, mark as rebloomed
+  const isUserRebloom = bloom.original_bloom_id && bloom.sender === currentUser;
+  const hasRebloomed = isUserRebloom || (bloom.rebloomers && bloom.rebloomers.some(r => r.username === currentUser));
 
   // Add rebloom button
   const rebloomButton = document.createElement('button');
@@ -48,7 +71,12 @@ const createBloom = (template, bloom) => {
   rebloomButton.className = 'rebloom-button';
   if (hasRebloomed) {
     rebloomButton.classList.add('rebloomed');
-    rebloomButton.textContent = `✅ Rebloomed (${count})`;
+    // For reblooms, show a different message
+    if (isUserRebloom) {
+      rebloomButton.textContent = `✅ You rebloomed this`;
+    } else {
+      rebloomButton.textContent = `✅ Rebloomed (${count})`;
+    }
     rebloomButton.disabled = true;
   } else {
     rebloomButton.textContent = `🔁 Rebloom (${count})`;

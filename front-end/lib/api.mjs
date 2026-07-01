@@ -154,10 +154,9 @@ async function getBlooms(username) {
 
   try {
     const blooms = await _apiRequest(endpoint);
-
-    console.log('Blooms received in getBlooms:', blooms);
-    console.log('First bloom rebloom_count:', blooms[0]?.rebloom_count);
-
+    
+    console.log('📦 getBlooms response:', blooms); // Add this to see what's returned
+    
     if (username) {
       _updateProfile(username, {blooms});
     } else {
@@ -166,7 +165,6 @@ async function getBlooms(username) {
 
     return blooms;
   } catch (error) {
-    // Error already handled by _apiRequest
     if (username) {
       _updateProfile(username, {blooms: []});
     } else {

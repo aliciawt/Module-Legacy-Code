@@ -310,3 +310,14 @@ dialog {
   margin-top: 4px;
   font-style: italic;
 }
+
+.rebloom-attribution {
+    font-size: 13px;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 4px;
+}
+
+.rebloom-original-content {
+    font-size: 15px;
+}

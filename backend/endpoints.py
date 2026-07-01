@@ -21,7 +21,7 @@ MINIMUM_PASSWORD_LENGTH = 5
 
 def _enrich_bloom_with_rebloom_data(bloom):
     """Add rebloom data to a bloom object"""
-    return {
+    result = {
         "id": bloom.id,
         "sender": bloom.sender,
         "content": bloom.content,
@@ -29,7 +29,16 @@ def _enrich_bloom_with_rebloom_data(bloom):
         "rebloom_count": blooms.get_rebloom_count(bloom.id),
         "rebloomers": blooms.get_rebloomers(bloom.id, limit=5)
     }
-
+    
+    # Add original_bloom_id if this is a rebloom
+    if hasattr(bloom, 'original_bloom_id') and bloom.original_bloom_id:
+        result["original_bloom_id"] = bloom.original_bloom_id
+        # Get the original sender's username
+        original_bloom = blooms.get_bloom(bloom.original_bloom_id)
+        if original_bloom:
+            result["original_sender"] = original_bloom.sender
+    
+    return result
 def login():
     type_check_error = verify_request_fields({"username": str, "password": str})
     if type_check_error is not None:
