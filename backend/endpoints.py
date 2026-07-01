@@ -19,6 +19,16 @@ from datetime import timedelta
 
 MINIMUM_PASSWORD_LENGTH = 5
 
+def _enrich_bloom_with_rebloom_data(bloom):
+    """Add rebloom data to a bloom object"""
+    return {
+        "id": bloom.id,
+        "sender": bloom.sender,
+        "content": bloom.content,
+        "sent_timestamp": bloom.sent_timestamp,
+        "rebloom_count": blooms.get_rebloom_count(bloom.id),
+        "rebloomers": blooms.get_rebloomers(bloom.id, limit=5)
+    }
 
 def login():
     type_check_error = verify_request_fields({"username": str, "password": str})
@@ -112,10 +122,14 @@ def other_profile(profile_username):
     followers = get_inverse_followed_usernames(profile_user)
     all_blooms = blooms.get_blooms_for_user(profile_username)
     all_blooms.reverse()
+    
+    # Enrich blooms with rebloom data
+    enriched_blooms = [_enrich_bloom_with_rebloom_data(bloom) for bloom in all_blooms[:10]]
+    
     return jsonify(
         {
             "username": profile_username,
-            "recent_blooms": all_blooms[:10],
+            "recent_blooms": enriched_blooms,
             "follows": get_followed_usernames(profile_user),
             "followers": list(followers),
             "is_following": current_user is not None
@@ -157,8 +171,19 @@ def send_bloom():
         return type_check_error
 
     user = get_current_user()
-
-    blooms.add_bloom(sender=user, content=request.json["content"])
+    content = request.json["content"]
+    
+    # Validate content length (max 280 characters)
+    if len(content) > 280:
+        return make_response(
+            jsonify({
+                "success": False, 
+                "message": "Bloom must be 280 characters or less"
+            }), 
+            400
+        )
+    
+    blooms.add_bloom(sender=user, content=content)
 
     return jsonify(
         {
@@ -175,7 +200,10 @@ def get_bloom(id_str):
     bloom = blooms.get_bloom(id_int)
     if bloom is None:
         return make_response((f"Bloom not found", 404))
-    return jsonify(bloom)
+    
+    # Add rebloom data using the helper function
+    bloom_dict = _enrich_bloom_with_rebloom_data(bloom)
+    return jsonify(bloom_dict)
 
 
 @jwt_required()
@@ -203,13 +231,18 @@ def home_timeline():
         sorted(all_blooms, key=lambda bloom: bloom.sent_timestamp, reverse=True)
     )
 
-    return jsonify(sorted_blooms)
+    # Add rebloom data to each bloom
+    enriched_blooms = [_enrich_bloom_with_rebloom_data(bloom) for bloom in sorted_blooms]
+
+    return jsonify(enriched_blooms)
 
 
 def user_blooms(profile_username):
     user_blooms = blooms.get_blooms_for_user(profile_username)
     user_blooms.reverse()
-    return jsonify(user_blooms)
+    # Enrich blooms with rebloom data
+    enriched_blooms = [_enrich_bloom_with_rebloom_data(bloom) for bloom in user_blooms]
+    return jsonify(enriched_blooms)
 
 
 @jwt_required()
@@ -229,7 +262,11 @@ def suggested_follows(limit_str):
 
 
 def hashtag(hashtag):
-    return jsonify(blooms.get_blooms_with_hashtag(hashtag))
+    blooms_with_hashtag = blooms.get_blooms_with_hashtag(hashtag)
+    # Enrich blooms with rebloom data
+    enriched_blooms = [_enrich_bloom_with_rebloom_data(bloom) for bloom in blooms_with_hashtag]
+    return jsonify(enriched_blooms)
+
 
 @jwt_required()
 def rebloom(bloom_id_str):
