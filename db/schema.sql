@@ -26,3 +26,11 @@ CREATE TABLE hashtags (
     bloom_id BIGINT NOT NULL REFERENCES blooms(id),
     UNIQUE(hashtag, bloom_id)
 );
+
+CREATE TABLE IF NOT EXISTS reblooms (
+    id SERIAL PRIMARY KEY,
+    bloom_id BIGINT NOT NULL REFERENCES blooms(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rebloom_timestamp TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE(bloom_id, user_id)
+);
