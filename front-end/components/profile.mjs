@@ -27,10 +27,19 @@ function createProfile(template, {profileData, whoToFollow, isLoggedIn}) {
   followerCountEl.textContent = profileData.followers?.length || 0;
   followingCountEl.textContent = profileData.follows?.length || 0;
   followButtonEl.setAttribute("data-username", profileData.username || "");
-  followButtonEl.hidden = profileData.is_self || profileData.is_following;
-  followButtonEl.addEventListener("click", handleFollow);
-  if (!isLoggedIn) {
+  
+  if (!isLoggedIn || profileData.is_self) {
     followButtonEl.style.display = "none";
+  } else if (profileData.is_following) {
+    followButtonEl.textContent = "Unfollow";
+    followButtonEl.dataset.action = "unfollow";
+    followButtonEl.style.display = "block";
+    followButtonEl.onclick = handleUnfollow;
+  } else {
+    followButtonEl.textContent = "Follow";
+    followButtonEl.dataset.action = "follow";
+    followButtonEl.style.display = "block";
+    followButtonEl.onclick = handleFollow;
   }
 
   if (whoToFollow.length > 0) {
@@ -62,8 +71,48 @@ async function handleFollow(event) {
   const username = button.getAttribute("data-username");
   if (!username) return;
 
-  await apiService.followUser(username);
-  await apiService.getWhoToFollow();
+  try {
+    button.disabled = true;
+    button.textContent = 'Following...';
+    
+    const result = await apiService.followUser(username);
+    if (result.success) {
+      window.location.reload();
+    } else {
+      alert(result.message || 'Failed to follow');
+      button.disabled = false;
+      button.textContent = 'Follow';
+    }
+  } catch (error) {
+    alert('Failed to follow');
+    button.disabled = false;
+    button.textContent = 'Follow';
+  }
 }
 
-export {createProfile, handleFollow};
+async function handleUnfollow(event) {
+  const button = event.target;
+  const username = button.getAttribute("data-username");
+  if (!username) return;
+
+  try {
+    button.disabled = true;
+    button.textContent = 'Unfollowing...';
+    
+    const result = await apiService.unfollowUser(username);
+    if (result.success) {
+      // Force reload with cache busting
+      window.location.href = window.location.pathname + '?t=' + Date.now();
+    } else {
+      alert(result.message || 'Failed to unfollow');
+      button.disabled = false;
+      button.textContent = 'Unfollow';
+    }
+  } catch (error) {
+    alert('Failed to unfollow');
+    button.disabled = false;
+    button.textContent = 'Unfollow';
+  }
+}
+
+export {createProfile, handleFollow, handleUnfollow};
