@@ -231,6 +231,34 @@ def suggested_follows(limit_str):
 def hashtag(hashtag):
     return jsonify(blooms.get_blooms_with_hashtag(hashtag))
 
+@jwt_required()
+def do_unfollow(username):
+    """Unfollow a user"""
+    current_user = get_current_user()
+    
+    # Check if the user exists
+    follow_user = get_user(username)
+    if follow_user is None:
+        return make_response(
+            jsonify({"success": False, "message": f"User {username} not found"}),
+            404
+        )
+    
+    # Check if currently following
+    from data.follows import get_followed_usernames
+    followed = get_followed_usernames(current_user)
+    
+    if username not in followed:
+        return make_response(
+            jsonify({"success": False, "message": "Not following this user"}),
+            400
+        )
+    
+    # Unfollow
+    from data.follows import unfollow
+    unfollow(current_user, follow_user)
+    
+    return jsonify({"success": True})
 
 def verify_request_fields(names_to_types: Dict[str, type]) -> Union[Response, None]:
     for name, expected_type in names_to_types.items():
