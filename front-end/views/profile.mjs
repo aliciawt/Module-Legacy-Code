@@ -9,16 +9,19 @@ import {
 } from "../index.mjs";
 import {createLogin, handleLogin} from "../components/login.mjs";
 import {createLogout, handleLogout} from "../components/logout.mjs";
-import {createProfile, handleFollow} from "../components/profile.mjs";
+import {createProfile} from "../components/profile.mjs";
 import {createBloom} from "../components/bloom.mjs";
 
-// Profile view - just this person's blooms and their profile
+let isLoading = false;
+
 function profileView(username) {
+  if (isLoading) return;
+  isLoading = true;
+
   destroy();
 
+  // Only fetch if we don't have the data
   const existingProfile = state.profiles.find((p) => p.username === username);
-
-  // Only fetch profile if we don't have it or if it's incomplete
   if (!existingProfile || !existingProfile.recent_blooms) {
     apiService.getProfile(username);
   }
@@ -54,6 +57,7 @@ function profileView(username) {
       "profile-template",
       createProfile
     );
+    
     renderEach(
       profileData.recent_blooms || [],
       getTimelineContainer(),
@@ -61,6 +65,10 @@ function profileView(username) {
       createBloom
     );
   }
+
+  setTimeout(() => {
+    isLoading = false;
+  }, 500);
 }
 
 export {profileView};
